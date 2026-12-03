@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safety Cover Simulator</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#222;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;direction:ltr;text-align:left}
+.wrap{max-width:1600px;margin:0 auto;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;font-size:13px;color:#555}
+.bar label{display:flex;gap:6px;align-items:center}
+input,select,button{font:inherit;font-size:13px;color:#222;background:#fff;border:1px solid #d6d6d6;border-radius:6px;padding:4px 8px}
+input[type=number]{width:72px}
+button{cursor:pointer}
+.day{font-size:13px;color:#333;margin-bottom:12px;padding:8px 12px;border-left:3px solid #222;background:#fafafa}
+.day .fa{font-family:Tahoma,Vazirmatn,sans-serif}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #d6d6d6;vertical-align:-2px;margin:0 3px 0 10px}
+.lg.in{background:#f5f5f5}.lg.ca{background:#e8f0fb}.lg.sg{background:#ffd98a}
+.hdr{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:4px 0 16px;margin-bottom:14px;border-bottom:1px solid #e3e3e3}
+.logo{display:flex;align-items:center;gap:10px;min-width:190px}
+.logo b{display:block;font-size:15px;line-height:1.1}
+.logo small{font-size:11px;color:#888}
+.ht{flex:1;min-width:300px}
+.ht h1{margin:0;font-size:24px;font-weight:600}
+.ht p{margin:4px 0 0;font-size:14px;color:#555}
+.hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 24px;margin-top:12px;font-size:13px;color:#444}
+.hg div{border-left:3px solid #e3e3e3;padding-left:10px}
+.hg b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#222;margin-bottom:2px}
+.card{display:inline-block;border:1px solid #e3e3e3;border-radius:8px;padding:10px 16px;margin:0 8px 14px 0}
+.card b{font-size:26px;font-weight:600}
+.card span{font-size:13px;color:#666;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{cursor:pointer;font-size:12px;padding:2px 10px;border-radius:12px;border:1px solid #d6d6d6;color:#777;user-select:none}
+.chip.on{color:#222;border-color:#222}
+.dd{position:relative}
+.ddb{min-width:170px;text-align:left}
+.ddp{display:none;position:absolute;top:100%;left:0;margin-top:4px;width:260px;background:#fff;border:1px solid #d6d6d6;border-radius:8px;padding:8px;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.dd.open .ddp{display:block}
+.ddp .dds{width:100%;margin-bottom:6px}
+.ddl{max-height:240px;overflow:auto}
+.ddl label{display:flex;gap:8px;padding:3px 2px;font-size:13px;color:#222;cursor:pointer}
+.ddc{margin-top:6px;font-size:12px;color:#666}
+.tbl{max-height:68vh;overflow:auto;border:1px solid #e3e3e3;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;z-index:2;padding:7px 10px;white-space:nowrap;font-weight:600;text-align:center;border-bottom:1px solid #d6d6d6;background:#f5f5f5;cursor:help}
+th.l{text-align:left;cursor:default}
+th.ca{background:#e8f0fb}
+th.sg{background:#ffd98a}
+td{padding:5px 10px;border-bottom:1px solid #eee;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+td.l{text-align:left}
+td.ca{background:#f3f7fd}
+td.sg{background:#fff3d6;font-weight:600}
+td.lo{color:#c0392b}
+td.go{color:#1e8449}
+tr:hover td{filter:brightness(.97)}
+.s1,.s2,.s3{position:sticky;overflow:hidden;text-overflow:ellipsis}
+.s1{left:0;width:34px;min-width:34px;max-width:34px;padding-left:6px;padding-right:6px}
+.s2{left:34px;width:110px;min-width:110px;max-width:110px}
+.s3{left:144px;width:110px;min-width:110px;max-width:110px;box-shadow:2px 0 0 #d6d6d6}
+th.s1,th.s2,th.s3{z-index:5;background:#f5f5f5}
+td.s1,td.s2,td.s3{z-index:1;background:#fff}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e67e22;vertical-align:middle}
+.dot.done{background:#2ecc71}
+.cov{border:1px solid #e3e3e3;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.cov summary{cursor:pointer;font-size:13px;font-weight:600}
+.cov .hint{font-size:12px;color:#777;font-weight:normal;margin-left:10px}
+.covg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 16px;margin-top:10px}
+.ci{display:flex;align-items:center;gap:6px;font-size:13px}
+.cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci small{color:#888;font-size:11px}
+.ci input{width:66px;padding:2px 5px}
+#tip{position:fixed;display:none;z-index:60;max-width:360px;background:#222;color:#fff;font-size:12px;line-height:1.55;padding:8px 11px;border-radius:6px;pointer-events:none}
+#tip .fa{direction:rtl;text-align:right;margin-top:6px;padding-top:6px;border-top:1px solid #555;font-family:Tahoma,Vazirmatn,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+<div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#222"/><path d="M11 22l9-5 9 5v7l-9 4-9-4z" fill="#e8f0fb"/><path d="M11 22l9 5 9-5M20 27v6" stroke="#222" stroke-width="1.6" fill="none"/><path d="M20 7l7 3v4c0 3-3 5-7 6-4-1-7-3-7-6v-4z" fill="#2d5fa8"/></svg>
+<div><b>Halden Supply Co.</b><small>Demo company · placeholder logo</small></div></div>
+<div class="ht"><h1>Safety Cover Simulator</h1>
+<p>How many spare days of stock does each supplier really need? Test it on your own purchase-order history before you change anything.</p>
+<div class="hg">
+<div><b>The problem</b>Suppliers deliver late, but safety stock is often set without looking at how late each supplier really is. Orders then run short, or money sits in stock that is not needed.</div>
+<div><b>What this tool does</b>Reads your purchase orders, measures each supplier’s real delays, recommends the cover each one needs, and shows how many orders would have been protected and what it would cost.</div>
+<div><b>The goal</b>Fewer stockouts without overstocking: put more cover on unreliable suppliers and less on reliable ones.</div>
+<div><b>How to use it</b>1. Upload your file (or press Sample). 2. Choose the % of delays to cover. 3. Fine-tune any supplier in the panel below and watch the cards change.</div>
+</div></div></div>
+
+<div class="bar">
+<input type="file" id="file" accept=".xlsx,.xls,.csv">
+<button id="paste">Paste</button>
+<button id="sample">Sample</button>
+<label>Cover this % of delays <input type="number" id="tp" value="90" min="1" max="100" step="any"></label>
+<label>Extra buffer (days) <input type="number" id="buf" value="0" min="0" step="any"></label>
+<label>Order cycle (days) <input type="number" id="cyc" value="30" min="1" step="any"></label>
+</div>
+<div class="day" id="day"></div>
+<details class="cov" open><summary>New safety cover by supplier (days)<span class="hint">blank = recommended from the top inputs · a typed value stays fixed for that supplier · small grey text = current average cover and the delay at your target</span></summary>
+<div style="margin-top:8px"><button type="button" id="covr">Reset all</button></div>
+<div class="covg" id="covg"></div></details>
+<div class="bar">
+<div class="dd" id="dd_s"><button type="button" class="ddb"></button><div class="ddp"><input class="dds" placeholder="Search supplier"><div class="ddl"></div><button type="button" class="ddc">Clear</button></div></div>
+<div class="dd" id="dd_i"><button type="button" class="ddb"></button><div class="ddp"><input class="dds" placeholder="Search item"><div class="ddl"></div><button type="button" class="ddc">Clear</button></div></div>
+<label><input type="checkbox" id="only">Only rows still short</label>
+</div>
+
+<div id="cards"></div>
+
+<div class="chips" id="chips"></div>
+<div class="tbl"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var rows=[],ovr={},viz={},sel={s:{},i:{}},opts={s:[],i:[]},P={};
+// key, label, type (in = from file, ca = calculated, sg = suggested), default visible, English tip, Farsi tip
+var COLS=[
+['od','Ordered on','in',1,'Date the purchase order was placed. Input: ordered_on.','تاریخ ثبت سفارش خرید. ستون ورودی: ordered_on'],
+['wh','Warehouse','in',1,'Warehouse that received the order. Input: warehouse.','انباری که سفارش را تحویل گرفته. ستون ورودی: warehouse'],
+['qt','Quantity','in',0,'Units ordered. Input: quantity.','تعداد واحد سفارش‌شده. ستون ورودی: quantity'],
+['uc','Unit cost','in',0,'Cost of one unit. Input: unit_cost.','قیمت هر واحد. ستون ورودی: unit_cost'],
+['ov','Order value','in',1,'Total value of the order. Input: order_value.','ارزش کل سفارش. ستون ورودی: order_value'],
+['ql','Quoted lead','in',1,'Days the supplier promised from order to arrival. Input: quoted_lead_days.','تعداد روزی که تأمین‌کننده قول داده از سفارش تا رسیدن. ستون ورودی: quoted_lead_days'],
+['ed','Expected delay','in',0,'Expected delay as given in the file. Its meaning is not documented, so check it before using it. Input: expected_delay_days.','تأخیر مورد انتظار طبق فایل. معنی آن مستند نیست، قبل از استفاده بررسی کنید. ستون ورودی: expected_delay_days'],
+['ds','Delay share','in',0,'Delay share as given in the file. Input: delay_share.','سهم تأخیر طبق فایل. ستون ورودی: delay_share'],
+['dl','Delay days','in',1,'Days the order arrived later than quoted. Input: delay_days.','تعداد روزی که سفارش دیرتر از وعده رسیده. ستون ورودی: delay_days'],
+['al','Actual lead','in',0,'Days from order to arrival in reality. Input: actual_lead_days.','تعداد روز واقعی از سفارش تا رسیدن. ستون ورودی: actual_lead_days'],
+['sc','Safety cover','in',1,'Days of safety stock held for this order today. Input: safety_cover_days.','تعداد روز ذخیره احتیاطی فعلی برای این سفارش. ستون ورودی: safety_cover_days'],
+['cm','Cover margin','in',1,'Safety cover − delay days, as given in the file. Negative = the delay was longer than the cover. Input: cover_margin_days.','ذخیره احتیاطی − روز تأخیر طبق فایل. منفی یعنی تأخیر از ذخیره بیشتر بوده. ستون ورودی: cover_margin_days'],
+['pt','Delay at target','ca',1,'Delay at target = the delay (in days) that your target % of this supplier’s orders stayed within. At 90% it means 9 of 10 orders were no later than this. Calculated from all of the supplier’s delay_days.','تأخیر در سطح هدف = تأخیری (به روز) که درصد هدف سفارش‌های این تأمین‌کننده در حد آن یا کمتر بوده‌اند. در ۹۰٪ یعنی ۹ سفارش از ۱۰ سفارش دیرتر از این نبوده‌اند. از همه delay_days همان تأمین‌کننده محاسبه می‌شود'],
+['ns','New safety cover','sg',1,'New safety cover = Delay at target rounded up + extra buffer, unless you typed a value for the supplier. The cover you would need to hold.','ذخیره احتیاطی جدید = تأخیر در سطح هدف (گردشده به بالا) + بافر اضافه، مگر اینکه برای تأمین‌کننده مقدار دستی وارد کرده باشید. ذخیره‌ای که باید نگه دارید'],
+['nm','New margin','ca',1,'New margin = New safety cover − Delay days. Negative = this order would still be short.','حاشیه جدید = ذخیره جدید − روز تأخیر. منفی یعنی این سفارش هنوز کسری دارد'],
+['ex','Extra cover days','ca',1,'Extra cover days = New safety cover − Safety cover. Positive = hold more, negative = you could hold less.','روز ذخیره اضافه = ذخیره جدید − ذخیره فعلی. مثبت یعنی باید بیشتر نگه دارید، منفی یعنی می‌توانید کمتر نگه دارید'],
+['xv','Extra cover value','ca',1,'Extra cover value = Extra cover days × Order value ÷ Order cycle. An estimate of the stock value added, assuming one order covers the cycle you entered. Real demand is not in the file.','ارزش ذخیره اضافه = روز ذخیره اضافه × ارزش سفارش ÷ دوره سفارش. تخمینی از ارزش موجودی اضافه با فرض اینکه هر سفارش دوره واردشده را پوشش می‌دهد. مصرف واقعی در فایل نیست'],
+['st','Status','ca',1,'Fixed = was short, now covered · Still short = short even after the new cover · OK = covered before and after · Now short = covered before, short after (a typed value is lower than today).','Fixed = قبلاً کسری داشت و حالا پوشش دارد · Still short = با ذخیره جدید هم کسری دارد · OK = قبل و بعد پوشش دارد · Now short = قبلاً پوشش داشت ولی حالا کسری دارد (مقدار دستی پایین‌تر از فعلی است)']];
+COLS.forEach(function(c){viz[c[0]]=!!c[3]});
+try{ovr=JSON.parse(localStorage.getItem('sc_ov')||'{}')}catch(e){}
+try{var v=JSON.parse(localStorage.getItem('sc_viz1')||'null');if(v)viz=v}catch(e){}
+function $(i){return document.getElementById(i)}
+function num(x){if(x==null||x==='')return null;var n=Number(x);return isNaN(n)?null:n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function has(v){return v!==undefined&&v!==null&&v!==''}
+function pad(n){return (n<10?'0':'')+n}
+function fd(v){if(v==null||v==='')return '';
+ if(v instanceof Date)return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
+ if(typeof v==='number'&&v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+ return String(v)}
+function f1(v){return v==null||isNaN(v)?'':(+v).toLocaleString('en-US',{maximumFractionDigits:1})}
+function f0(v){return (+v).toLocaleString('en-US',{maximumFractionDigits:0})}
+function load(js){
+ rows=js.map(function(o){var k={};Object.keys(o).forEach(function(a){k[String(a).replace(/^\uFEFF/,'').trim().toLowerCase()]=o[a]});
+  var sc=num(k.safety_cover_days),dl=num(k.delay_days);
+  return {s:k.supplier_id,i:k.item_id,od:fd(k.ordered_on),wh:k.warehouse,qt:num(k.quantity),uc:num(k.unit_cost),ov:num(k.order_value)||0,ql:num(k.quoted_lead_days),ed:num(k.expected_delay_days),ds:num(k.delay_share),dl:dl,al:num(k.actual_lead_days),sc:sc,cm:num(k.cover_margin_days)!=null?num(k.cover_margin_days):(sc!=null&&dl!=null?sc-dl:null)}
+ }).filter(function(r){return has(r.s)&&r.dl!=null&&r.sc!=null});
+ ['s','i'].forEach(function(k){var s={},a=[];rows.forEach(function(r){var x=String(r[k]);if(!s[x]){s[x]=1;a.push(x)}});
+  a.sort(function(x,y){return x.localeCompare(y,undefined,{numeric:true})});opts[k]=a;sel[k]={};drawList(k);label(k)});
+ drawCov();render();
+}
+// delay at target: nearest-rank percentile of delay_days per supplier
+function perc(tp){var g={};P={};rows.forEach(function(r){(g[r.s]=g[r.s]||[]).push(r.dl)});
+ Object.keys(g).forEach(function(s){var a=g[s].sort(function(x,y){return x-y});P[s]=a[Math.max(0,Math.ceil(tp/100*a.length)-1)]})}
+function recOf(s,buf){return Math.ceil(P[s]+buf-1e-9)}
+function calc(r,buf,cyc){
+ var o=ovr[r.s],ns=has(o)?+o:recOf(r.s,buf),nm=ns-r.dl,ex=ns-r.sc,b=r.cm<0,a=nm<0;
+ return {pt:P[r.s],ns:ns,nm:nm,ex:ex,xv:r.ov*ex/cyc,b:b,a:a,st:b?(a?'Still short':'Fixed'):(a?'Now short':'OK')};
+}
+function drawCov(){
+ $('covg').innerHTML=opts.s.map(function(x){
+  var n=0,t=0;rows.forEach(function(r){if(String(r.s)===x){n++;t+=r.sc}});
+  return '<div class="ci"><span class="cn" title="Supplier '+esc(x)+'">Supplier '+esc(x)+' <small data-s="'+esc(x)+'"></small></span><input type="number" step="any" min="0" data-ci="'+esc(x)+'" data-avg="'+(t/n).toFixed(1)+'" value="'+(has(ovr[x])?esc(ovr[x]):'')+'"></div>'}).join('');
+}
+function updCov(buf){document.querySelectorAll('#covg input').forEach(function(inp){var s=inp.getAttribute('data-ci');
+ inp.placeholder=String(recOf(s,buf));
+ var m=document.querySelector('small[data-s="'+s.replace(/"/g,'\\"')+'"]');if(m)m.textContent='now '+inp.getAttribute('data-avg')+'d · target delay '+P[s]+'d'})}
+function saveOv(){try{localStorage.setItem('sc_ov',JSON.stringify(ovr))}catch(x){}}
+$('covg').onchange=function(e){var x=e.target.getAttribute('data-ci');if(x==null)return;
+ if(e.target.value==='')delete ovr[x];else ovr[x]=e.target.value;saveOv();render()};
+$('covr').onclick=function(){ovr={};saveOv();drawCov();render()};
+function picked(k){var m={},n=0;Object.keys(sel[k]).forEach(function(x){if(sel[k][x]){m[x]=1;n++}});return {m:m,n:n}}
+function render(){
+ function rd(id,def,mn,mx){var x=parseFloat($(id).value);return isNaN(x)||x<mn||x>mx?def:x}
+ var tp=rd('tp',90,1,100),buf=rd('buf',0,0,1e9),cyc=rd('cyc',30,1,1e9),only=$('only').checked;
+ perc(tp);updCov(buf);
+ $('day').innerHTML='<b>Simulation</b> · each supplier gets enough safety cover for <b>'+tp+'%</b> of its past delays'+(buf?' + '+buf+' extra day(s)':'')+' · order cycle '+cyc+'d · typed supplier values override the recommendation · <span class="lg in"></span>from your file<span class="lg ca"></span>calculated<span class="lg sg"></span>suggestion';
+ var ps=picked('s'),pi=picked('i');
+ var cols=COLS.filter(function(c){return viz[c[0]]});
+ $('th').innerHTML='<tr><th class="s1"></th><th class="l s2">Supplier</th><th class="l s3">Item</th>'+
+  cols.map(function(c){return '<th class="'+c[2]+'" data-en="'+esc(c[4])+'" data-fa="'+esc(c[5])+'">'+c[1]+'</th>'}).join('')+'</tr>';
+ var out=[],n=0,b=0,a=0,vb=0,va=0,xv=0;
+ rows.forEach(function(r){
+  if(ps.n&&!ps.m[String(r.s)])return;
+  if(pi.n&&!pi.m[String(r.i)])return;
+  var c=calc(r,buf,cyc);
+  n++;xv+=c.xv;if(c.b){b++;vb+=r.ov}if(c.a){a++;va+=r.ov}
+  if(only&&!c.a)return;
+  var dot=c.st==='Fixed'?'<span class="dot done" title="Fixed"></span>':(c.a?'<span class="dot" title="Short"></span>':'');
+  var cell={od:esc(r.od),wh:esc(r.wh==null?'':r.wh),qt:f1(r.qt),uc:f1(r.uc),ov:f0(r.ov),ql:f1(r.ql),ed:f1(r.ed),ds:f1(r.ds),dl:f1(r.dl),al:f1(r.al),sc:f1(r.sc),cm:f1(r.cm),
+   pt:f1(c.pt),ns:f1(c.ns),nm:f1(c.nm),ex:(c.ex>0?'+':'')+f1(c.ex),xv:(c.xv>0?'+':'')+f0(c.xv),st:c.st};
+  out.push('<tr><td class="s1">'+dot+'</td><td class="l s2">Supplier '+esc(r.s)+'</td><td class="l s3" title="Item '+esc(r.i)+'">Item '+esc(r.i)+'</td>'+
+   cols.map(function(k){var cl=k[2];
+    if(k[0]==='cm'&&r.cm<0)cl+=' lo';
+    if(k[0]==='nm'&&c.nm<0)cl+=' lo';
+    if(k[0]==='st')cl+=(c.st==='Fixed'||c.st==='OK')?' go':' lo';
+    return '<td class="'+cl+'">'+cell[k[0]]+'</td>'}).join('')+'</tr>');
+ });
+ $('tb').innerHTML=out.join('');
+ function pc(x){return n?(100*x/n).toFixed(0)+'%':'–'}
+ $('cards').innerHTML=rows.length?'<div class="card"><b>'+pc(b)+' → '+pc(a)+'</b><span>orders under cover (now → simulated)</span></div>'+
+  '<div class="card"><b>'+f0(vb)+' → '+f0(va)+'</b><span>order value at risk</span></div>'+
+  '<div class="card"><b>'+(xv>0?'+':'')+f0(xv)+'</b><span>extra cover value (estimate)</span></div>':'';
+}
+function chips(){
+ $('chips').innerHTML=COLS.map(function(c){return '<span class="chip'+(viz[c[0]]?' on':'')+'" data-c="'+c[0]+'">'+c[1]+'</span>'}).join('');
+}
+var NAMES={s:'Supplier',i:'Item'};
+function box(k){return $('dd_'+k)}
+function label(k){var p=picked(k),b=box(k).querySelector('.ddb');
+ b.textContent=NAMES[k]+': '+(p.n===0?'All':p.n===1?Object.keys(p.m)[0]:p.n+' selected')+' ▾'}
+function drawList(k){var q=box(k).querySelector('.dds').value.trim().toLowerCase();
+ box(k).querySelector('.ddl').innerHTML=opts[k].filter(function(x){return !q||x.toLowerCase().indexOf(q)>=0}).map(function(x){
+  return '<label><input type="checkbox" data-v="'+esc(x)+'"'+(sel[k][x]?' checked':'')+'>'+esc(x)+'</label>'}).join('')}
+['s','i'].forEach(function(k){
+ var d=box(k);
+ d.querySelector('.ddb').onclick=function(e){e.stopPropagation();var o=d.classList.contains('open');
+  document.querySelectorAll('.dd').forEach(function(x){x.classList.remove('open')});if(!o){d.classList.add('open');d.querySelector('.dds').focus()}};
+ d.querySelector('.ddp').onclick=function(e){e.stopPropagation()};
+ d.querySelector('.dds').oninput=function(){drawList(k)};
+ d.querySelector('.ddl').onchange=function(e){var v=e.target.getAttribute('data-v');if(v==null)return;sel[k][v]=e.target.checked;label(k);render()};
+ d.querySelector('.ddc').onclick=function(){sel[k]={};d.querySelector('.dds').value='';drawList(k);label(k);render()};
+ label(k);
+});
+document.addEventListener('click',function(){document.querySelectorAll('.dd').forEach(function(x){x.classList.remove('open')})});
+$('chips').onclick=function(e){var k=e.target.getAttribute('data-c');if(!k)return;viz[k]=!viz[k];
+ try{localStorage.setItem('sc_viz1',JSON.stringify(viz))}catch(x){}chips();render()};
+['tp','buf','cyc','only'].forEach(function(i){$(i).oninput=render;$(i).onchange=render});
+var tip=$('tip');
+document.addEventListener('mouseover',function(e){
+ var t=e.target.closest?e.target.closest('th[data-en]'):null;
+ if(!t){tip.style.display='none';return}
+ tip.innerHTML='<div>'+esc(t.getAttribute('data-en'))+'</div><div class="fa">'+esc(t.getAttribute('data-fa'))+'</div>';
+ tip.style.display='block';
+ var r=t.getBoundingClientRect();
+ tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';
+ tip.style.top=(r.bottom+6)+'px';
+});
+function fromSheet(wb){load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null}))}
+$('file').onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();
+ rd.onload=function(ev){fromSheet(XLSX.read(ev.target.result,{type:'array'}))};rd.readAsArrayBuffer(f)};
+$('paste').onclick=function(){var t=prompt('Paste data with the header row (tab separated):');
+ if(t)fromSheet(XLSX.read(t,{type:'string',FS:'\t'}))};
+$('sample').onclick=function(){
+ var s=7,rnd=function(){s=(s*16807)%2147483647;return s/2147483647},out=[],id=0;
+ // supplier id, quoted lead, average delay: 1 = reliable, 11 = unreliable
+ [[1,20,0.3],[2,15,1.2],[7,39,10],[11,37,15]].forEach(function(p){
+  for(var k=0;k<20;k++){
+   var dl=Math.round(-p[2]*Math.log(1-rnd()*0.97)),sc=3+Math.floor(rnd()*12),q=20+Math.floor(rnd()*1500),u=[8,18,36,72][Math.floor(rnd()*4)],d=new Date(2025,0,1+Math.floor(rnd()*364));
+   out.push({id:++id,supplier_id:p[0],item_id:1+Math.floor(rnd()*8),warehouse:['north','south','east','west'][Math.floor(rnd()*4)],ordered_on:d.toISOString().slice(0,10),quantity:q,unit_cost:u,order_value:q*u,quoted_lead_days:p[1],delay_days:dl,actual_lead_days:p[1]+dl,safety_cover_days:sc,cover_margin_days:sc-dl})}});
+ load(out)};
+chips();render();
+</script>
+</body>
+</html>
