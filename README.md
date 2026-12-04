@@ -10,6 +10,10 @@ Small, single-file HTML tools for supply-chain and inventory planning. Each tool
  
 More tools will be added over time.
  
+## Skill
+ 
+[`skills/planning-tool-builder`](./skills/planning-tool-builder/SKILL.md) is a Claude skill that captures how these tools are built: the mindset (decisions over reports, honest limits), the house style, the checks, and the README and license steps. It is a work in progress and will be refined as more tools are added.
+ 
 ## Why HTML tools
  
 - One file, easy to share and run offline
@@ -24,6 +28,10 @@ They complement governed BI reports such as Power BI. They are for exploring and
 ```
 supply-chain-planning-tools/
 ├── README.md
+├── LICENSE
+├── skills/
+│   └── planning-tool-builder/
+│       └── SKILL.md
 └── safety-cover-simulator/
     ├── README.md
     ├── Safety_Cover_Simulator.html
